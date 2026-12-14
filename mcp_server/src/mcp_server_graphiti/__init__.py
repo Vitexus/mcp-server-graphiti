@@ -22,7 +22,7 @@ def package_version() -> str:
     try:
         return version('mcp-server-graphiti')
     except PackageNotFoundError:
-        return '1.1.5'
+        return '2.0.0'
 
 
 __version__ = package_version()

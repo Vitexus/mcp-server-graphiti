@@ -1,3 +1,13 @@
+mcp-server-graphiti (1.0.0~rc1+mcp2.0.0-1) UNRELEASED; urgency=medium
+
+  * Merge upstream graphiti-core 1.0.0rc1 and Graphiti MCP server 2.0.0.
+  * Every graph tool now requires group_id/group_ids; the default group and
+    the GRAPHITI_GROUP_ID, EPISODE_ID_PREFIX and USER_ID settings are gone.
+  * The SSE transport and the add_memory update_communities argument were
+    removed upstream.
+
+ -- Vítězslav Dvořák <info@vitexsoftware.cz>  Mon, 14 Dec 2026 12:00:00 +0100
+
 mcp-server-graphiti (0.32.1+mcp1.1.5-1) UNRELEASED; urgency=medium
 
   * Initial Debian packaging of graphiti-core 0.32.1 and Graphiti MCP
