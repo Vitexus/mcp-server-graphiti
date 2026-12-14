@@ -3,7 +3,7 @@
   "name": "io.github.vitexsoftware/mcp-server-graphiti",
   "title": "Graphiti MCP Server",
   "description": "Store and search temporal AI-agent memory in a Graphiti knowledge graph.",
-  "version": "1.1.5",
+  "version": "2.0.0",
   "websiteUrl": "https://github.com/Vitexus/mcp-server-graphiti",
   "repository": {
     "url": "https://github.com/Vitexus/mcp-server-graphiti",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "mcp-server-graphiti",
-      "version": "1.1.5",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       },
@@ -87,13 +87,6 @@
           "default": "neo4j"
         },
         {
-          "name": "GRAPHITI_GROUP_ID",
-          "description": "Default graph namespace.",
-          "isRequired": false,
-          "isSecret": false,
-          "default": "main"
-        },
-        {
           "name": "SEMAPHORE_LIMIT",
           "description": "Maximum concurrent Graphiti operations.",
           "isRequired": false,
@@ -106,20 +99,6 @@
           "isRequired": false,
           "isSecret": false,
           "default": "true"
-        },
-        {
-          "name": "EPISODE_ID_PREFIX",
-          "description": "Optional prefix applied to configured episode IDs.",
-          "isRequired": false,
-          "isSecret": false,
-          "default": ""
-        },
-        {
-          "name": "USER_ID",
-          "description": "Logical user identifier used by Graphiti operations.",
-          "isRequired": false,
-          "isSecret": false,
-          "default": "mcp_user"
         },
         {
           "name": "USE_PARALLEL_RUNTIME",
@@ -200,17 +179,9 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Graph namespace; the configured default is used when omitted.",
-                  "title": "Group Id"
+                  "description": "Graph namespace.",
+                  "title": "Group Id",
+                  "type": "string"
                 },
                 "source": {
                   "default": "text",
@@ -295,12 +266,6 @@
                   "description": "Explicit prior episode UUIDs used as context.",
                   "title": "Previous Episode Uuids"
                 },
-                "update_communities": {
-                  "default": false,
-                  "description": "Refresh affected community summaries after ingestion.",
-                  "title": "Update Communities",
-                  "type": "boolean"
-                },
                 "saga": {
                   "anyOf": [
                     {
@@ -330,10 +295,11 @@
               },
               "required": [
                 "name",
-                "episode_body"
+                "episode_body",
+                "group_id"
               ],
-              "type": "object",
-              "title": "add_memoryArguments"
+              "title": "add_memoryArguments",
+              "type": "object"
             }
           },
           {
@@ -363,12 +329,8 @@
                         "type": "string"
                       },
                       "type": "array"
-                    },
-                    {
-                      "type": "null"
                     }
                   ],
-                  "default": null,
                   "description": "One graph group ID or a list of graph group IDs.",
                   "title": "Group Ids"
                 },
@@ -411,10 +373,11 @@
                 }
               },
               "required": [
-                "query"
+                "query",
+                "group_ids"
               ],
-              "type": "object",
-              "title": "search_nodesArguments"
+              "title": "search_nodesArguments",
+              "type": "object"
             }
           },
           {
@@ -444,12 +407,8 @@
                         "type": "string"
                       },
                       "type": "array"
-                    },
-                    {
-                      "type": "null"
                     }
                   ],
-                  "default": null,
                   "description": "One graph group ID or a list of graph group IDs.",
                   "title": "Group Ids"
                 },
@@ -544,10 +503,11 @@
                 }
               },
               "required": [
-                "query"
+                "query",
+                "group_ids"
               ],
-              "type": "object",
-              "title": "search_memory_factsArguments"
+              "title": "search_memory_factsArguments",
+              "type": "object"
             }
           },
           {
@@ -568,24 +528,17 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace containing the fact.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 }
               },
               "required": [
-                "uuid"
+                "uuid",
+                "group_id"
               ],
-              "type": "object",
-              "title": "delete_entity_edgeArguments"
+              "title": "delete_entity_edgeArguments",
+              "type": "object"
             }
           },
           {
@@ -606,24 +559,17 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace containing the episode.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 }
               },
               "required": [
-                "uuid"
+                "uuid",
+                "group_id"
               ],
-              "type": "object",
-              "title": "delete_episodeArguments"
+              "title": "delete_episodeArguments",
+              "type": "object"
             }
           },
           {
@@ -644,24 +590,17 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace containing the fact.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 }
               },
               "required": [
-                "uuid"
+                "uuid",
+                "group_id"
               ],
-              "type": "object",
-              "title": "get_entity_edgeArguments"
+              "title": "get_entity_edgeArguments",
+              "type": "object"
             }
           },
           {
@@ -686,12 +625,8 @@
                         "type": "string"
                       },
                       "type": "array"
-                    },
-                    {
-                      "type": "null"
                     }
                   ],
-                  "default": null,
                   "description": "One graph group ID or a list of graph group IDs.",
                   "title": "Group Ids"
                 },
@@ -704,8 +639,11 @@
                   "type": "integer"
                 }
               },
-              "type": "object",
-              "title": "get_episodesArguments"
+              "required": [
+                "group_ids"
+              ],
+              "title": "get_episodesArguments",
+              "type": "object"
             }
           },
           {
@@ -726,24 +664,17 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace containing the saga.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 }
               },
               "required": [
-                "saga_name"
+                "saga_name",
+                "group_id"
               ],
-              "type": "object",
-              "title": "summarize_sagaArguments"
+              "title": "summarize_sagaArguments",
+              "type": "object"
             }
           },
           {
@@ -768,18 +699,17 @@
                         "type": "string"
                       },
                       "type": "array"
-                    },
-                    {
-                      "type": "null"
                     }
                   ],
-                  "default": null,
                   "description": "One graph group ID or a list of graph group IDs.",
                   "title": "Group Ids"
                 }
               },
-              "type": "object",
-              "title": "build_communitiesArguments"
+              "required": [
+                "group_ids"
+              ],
+              "title": "build_communitiesArguments",
+              "type": "object"
             }
           },
           {
@@ -815,17 +745,9 @@
                   "type": "string"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace for the triplet.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 },
                 "source_node_uuid": {
                   "anyOf": [
@@ -858,10 +780,11 @@
                 "source_node_name",
                 "edge_name",
                 "fact",
-                "target_node_name"
+                "target_node_name",
+                "group_id"
               ],
-              "type": "object",
-              "title": "add_tripletArguments"
+              "title": "add_tripletArguments",
+              "type": "object"
             }
           },
           {
@@ -885,24 +808,17 @@
                   "type": "array"
                 },
                 "group_id": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
                   "description": "Graph namespace containing the episodes.",
-                  "title": "Group Id"
+                  "title": "Group Id",
+                  "type": "string"
                 }
               },
               "required": [
-                "episode_uuids"
+                "episode_uuids",
+                "group_id"
               ],
-              "type": "object",
-              "title": "get_episode_entitiesArguments"
+              "title": "get_episode_entitiesArguments",
+              "type": "object"
             }
           },
           {
@@ -927,18 +843,17 @@
                         "type": "string"
                       },
                       "type": "array"
-                    },
-                    {
-                      "type": "null"
                     }
                   ],
-                  "default": null,
                   "description": "One graph group ID or a list of graph group IDs to delete.",
                   "title": "Group Ids"
                 }
               },
-              "type": "object",
-              "title": "clear_graphArguments"
+              "required": [
+                "group_ids"
+              ],
+              "title": "clear_graphArguments",
+              "type": "object"
             }
           },
           {
