@@ -390,9 +390,23 @@ class GraphitiService:
                         password=db_config['password'],
                         database=db_config['database'],
                     )
-
                     self.client = Graphiti(
                         graph_driver=neo4j_driver,
+                        llm_client=llm_client,
+                        embedder=embedder_client,
+                        cross_encoder=cross_encoder_client,
+                        max_coroutines=self.semaphore_limit,
+                    )
+                elif self.config.database.provider.lower() == 'relate':
+                    # Embedded store: opened lazily on first use inside this process
+                    from graphiti_core.driver.relate_driver import RelateDriver
+
+                    relate_driver = RelateDriver(
+                        db_config['path'], namespace=db_config['namespace']
+                    )
+
+                    self.client = Graphiti(
+                        graph_driver=relate_driver,
                         llm_client=llm_client,
                         embedder=embedder_client,
                         cross_encoder=cross_encoder_client,
@@ -1439,7 +1453,7 @@ async def initialize_server() -> ServerConfig:
     )
     parser.add_argument(
         '--database-provider',
-        choices=['neo4j', 'falkordb'],
+        choices=['neo4j', 'falkordb', 'relate'],
         help='Database provider to use',
     )
 

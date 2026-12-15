@@ -200,11 +200,24 @@ class FalkorDBProviderConfig(BaseModel):
     database: str = 'default_db'
 
 
+class RelateProviderConfig(BaseModel):
+    """Relate (embedded graph database) provider configuration.
+
+    Relate runs inside this process and allows a single writer per store, so one
+    server process must own the store. Groups are separated by ``group_id``
+    properties inside the single graph.
+    """
+
+    path: str = '/var/lib/mcp-server-graphiti/graph.rl'
+    namespace: str = 'neo4j'
+
+
 class DatabaseProvidersConfig(BaseModel):
     """Database providers configuration."""
 
     neo4j: Neo4jProviderConfig | None = None
     falkordb: FalkorDBProviderConfig | None = None
+    relate: RelateProviderConfig | None = None
 
 
 class DatabaseConfig(BaseModel):

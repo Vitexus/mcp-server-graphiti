@@ -596,5 +596,20 @@ class DatabaseDriverFactory:
                     'database': database,
                 }
 
+            case 'relate':
+                import os
+
+                if config.providers.relate:
+                    relate_config = config.providers.relate
+                else:
+                    from config.schema import RelateProviderConfig
+
+                    relate_config = RelateProviderConfig()
+
+                return {
+                    'path': os.environ.get('RELATE_PATH', relate_config.path),
+                    'namespace': os.environ.get('RELATE_NAMESPACE', relate_config.namespace),
+                }
+
             case _:
                 raise ValueError(f'Unsupported Database provider: {provider}')
