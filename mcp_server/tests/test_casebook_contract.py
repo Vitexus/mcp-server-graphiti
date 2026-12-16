@@ -4,6 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from graphiti_core.errors import NodeNotFoundError
 from graphiti_core.nodes import EpisodeType
 
@@ -43,7 +44,7 @@ def test_new_caller_uuid_is_stored_before_processing():
 
 
 def test_existing_episode_is_reprocessed_not_recreated():
-    client, save = _run_episode(AsyncMock())
+    client, save = _run_episode(AsyncMock(return_value=MagicMock(group_id='g')))
     save.assert_not_awaited()
     client.add_episode.assert_awaited_once()
 
@@ -76,3 +77,23 @@ def test_episode_is_stored_before_its_turn_in_the_queue():
         return stored
 
     assert asyncio.run(main()) == 2
+
+
+def test_uuid_owned_by_another_group_is_not_overwritten():
+    async def main():
+        client = MagicMock()
+        client.add_episode = AsyncMock()
+        service = QueueService()
+        await service.initialize(client)
+        lookup = AsyncMock(return_value=MagicMock(group_id='other'))
+        with (
+            patch('services.queue_service.EpisodicNode.get_by_uuid', lookup),
+            patch('services.queue_service.EpisodicNode.save', AsyncMock()) as save,
+            pytest.raises(NodeNotFoundError),
+        ):
+            await service.add_episode('g', 'n', 'body', 'src', EpisodeType.json, None, 'ep-1')
+        assert 'group_id' not in lookup.await_args.kwargs
+        save.assert_not_awaited()
+        client.add_episode.assert_not_awaited()
+
+    asyncio.run(main())

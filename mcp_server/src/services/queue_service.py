@@ -8,6 +8,7 @@ from typing import Any
 
 from graphiti_core.driver.driver import GraphProvider
 from graphiti_core.errors import NodeNotFoundError
+from graphiti_core.helpers import validate_group_id
 from graphiti_core.nodes import EpisodicNode
 
 logger = logging.getLogger(__name__)
@@ -24,6 +25,7 @@ class QueueService:
         self._queue_workers: dict[str, bool] = {}
         # Store the graphiti client after initialization
         self._graphiti_client: Any = None
+        self._episode_create_lock = asyncio.Lock()
 
     async def add_episode_task(
         self, group_id: str, process_func: Callable[[], Awaitable[None]]
@@ -105,24 +107,33 @@ class QueueService:
     async def _ensure_episode(
         self, uuid, group_id, name, content, source_description, episode_type, reference_time
     ) -> None:
-        """Store a new episode under the caller's UUID unless it already exists."""
+        """Store a new episode under the caller's UUID unless it already exists.
+
+        Saving merges on the UUID alone, so the lookup must cover every group: a UUID owned
+        by another group is refused rather than overwritten.
+        """
+        validate_group_id(group_id)
         driver = self._graphiti_client.driver
         if getattr(driver, 'provider', None) == GraphProvider.FALKORDB:
             driver = driver.clone(database=group_id)
-        try:
-            await EpisodicNode.get_by_uuid(driver, uuid, group_id=group_id)
-        except NodeNotFoundError:
-            now = datetime.now(UTC)
-            await EpisodicNode(
-                uuid=uuid,
-                name=name,
-                group_id=group_id,
-                source=episode_type,
-                source_description=source_description,
-                content=content,
-                created_at=now,
-                valid_at=reference_time or now,
-            ).save(driver)
+        async with self._episode_create_lock:
+            try:
+                existing = await EpisodicNode.get_by_uuid(driver, uuid)
+            except NodeNotFoundError:
+                now = datetime.now(UTC)
+                await EpisodicNode(
+                    uuid=uuid,
+                    name=name,
+                    group_id=group_id,
+                    source=episode_type,
+                    source_description=source_description,
+                    content=content,
+                    created_at=now,
+                    valid_at=reference_time or now,
+                ).save(driver)
+            else:
+                if existing.group_id != group_id:
+                    raise NodeNotFoundError(uuid)
 
     async def add_episode(
         self,
