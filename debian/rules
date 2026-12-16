@@ -25,6 +25,13 @@ override_dh_auto_install:
 		debian/mcp-server-graphiti/usr/share/mcp-server-graphiti/SKILL.md
 	install -D -m644 debian/mcp-server-graphiti.metainfo.xml \
 		debian/mcp-server-graphiti/usr/share/metainfo/io.github.vitexsoftware.mcp-server-graphiti.metainfo.xml
+	install -D -m644 mcp_server/config/config-relate.yaml \
+		debian/mcp-server-graphiti/usr/share/mcp-server-graphiti/config-relate.yaml
+	install -D -m644 debian/instance.env.example \
+		debian/mcp-server-graphiti/usr/share/mcp-server-graphiti/instance.env.example
+
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start
 
 override_dh_auto_test:
 	appstreamcli validate --pedantic --no-net debian/mcp-server-graphiti.metainfo.xml

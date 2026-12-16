@@ -49,6 +49,8 @@ Depends:
  python3-pydantic-settings,
  python3-typing-extensions,
  python3-yaml (>= 6.0.3),
+Recommends:
+ python3-relate-db,
 Suggests:
  python3-falkordb (>= 1.1.2),
 Description: MCP server for temporal Graphiti knowledge graphs

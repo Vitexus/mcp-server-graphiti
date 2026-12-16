@@ -24,7 +24,7 @@ import logging
 import os
 import sys
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import wraps
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -35,6 +35,7 @@ from dotenv import load_dotenv
 from graphiti_core import Graphiti
 from graphiti_core.driver.driver import GraphDriver
 from graphiti_core.edges import EntityEdge
+from graphiti_core.errors import NodeNotFoundError
 from graphiti_core.nodes import EntityNode, EpisodeType, EpisodicNode, SagaNode
 from graphiti_core.search.search_filters import SearchFilters
 from graphiti_core.utils.maintenance.graph_data_operations import clear_data
@@ -922,6 +923,9 @@ async def delete_episode(
         # unlike EpisodicNode.delete which would orphan them.
         await scoped_client.remove_episode(uuid, group_id=effective_group_id or None)
         return SuccessResponse(message=f'Episode with UUID {uuid} deleted successfully')
+    except NodeNotFoundError:
+        # Not secret, and callers retrying a delete need to tell it apart from a failure.
+        return ErrorResponse(error=f'Episode {uuid} not found')
     except Exception as e:
         return ErrorResponse(error=public_error('Deleting episode', e))
 
@@ -1019,7 +1023,7 @@ async def get_episodes(
                     )
                 )
             episodes.sort(
-                key=lambda episode: episode.created_at or datetime.min.replace(tzinfo=timezone.utc),
+                key=lambda episode: episode.created_at or datetime.min.replace(tzinfo=UTC),
                 reverse=True,
             )
             episodes = episodes[:max_episodes]
@@ -1221,7 +1225,7 @@ async def add_triplet(
         effective_group_id = group_id or config.graphiti.group_id
         if not effective_group_id:
             return ErrorResponse(error='No group_id provided and no default group_id is configured')
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         source_node = EntityNode(
             uuid=source_node_uuid or str(uuid4()),

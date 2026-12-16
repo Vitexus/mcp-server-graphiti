@@ -57,20 +57,18 @@ def _build_relate_fulltext_query(
     group_ids: list[str] | None = None,
     max_query_length: int = MAX_QUERY_LENGTH,
 ) -> str:
+    """Words only: group scoping is done by ``WHERE ... group_id IN $group_ids`` in every search.
+
+    Relate's fulltext syntax has no grouping parentheses, so ``groups AND (words)`` cannot be
+    expressed. The index call applies no limit for Relate, so ``LIMIT $limit`` runs after the
+    group filter and other groups cannot crowd out matching rows.
+    """
     validate_group_ids(group_ids)
 
-    group_ids_filter_list = [f'group_id:"{g}"' for g in group_ids] if group_ids is not None else []
-    group_ids_filter = ''
-    for item in group_ids_filter_list:
-        group_ids_filter += item if not group_ids_filter else f' OR {item}'
-
-    group_ids_filter += ' AND ' if group_ids_filter else ''
-
-    lucene_query = lucene_sanitize(query)
-    if len(lucene_query.split(' ')) + len(group_ids or '') >= max_query_length:
+    lucene_query = lucene_sanitize(query).strip()
+    if not lucene_query or len(lucene_query.split()) >= max_query_length:
         return ''
-
-    return group_ids_filter + '(' + lucene_query + ')'
+    return lucene_query
 
 
 class RelateSearchOperations(SearchOperations):

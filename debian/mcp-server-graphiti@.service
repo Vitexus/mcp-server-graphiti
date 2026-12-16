@@ -1,0 +1,34 @@
+[Unit]
+Description=Graphiti MCP server for %i (embedded Relate store, single process)
+Documentation=man:mcp-server-graphiti(1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Relate is an embedded engine: exactly one process may own a store, so the store path
+# is per instance and the unit must never be started twice for the same instance.
+EnvironmentFile=/etc/mcp-server-graphiti/%i.env
+Environment=RELATE_PATH=/var/lib/mcp-server-graphiti/%i/graph.rl
+ExecStart=/usr/bin/mcp-server-graphiti --config /etc/mcp-server-graphiti/%i.yaml --transport http --host 127.0.0.1
+Restart=on-failure
+RestartSec=5
+DynamicUser=yes
+StateDirectory=mcp-server-graphiti/%i
+StateDirectoryMode=0700
+ConfigurationDirectory=mcp-server-graphiti
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

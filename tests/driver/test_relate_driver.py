@@ -743,3 +743,11 @@ async def test_session_run_dispatches_to_active_tx_or_driver():
 
     await session.run('RETURN 1', a=1)
     mock_driver.execute_query.assert_awaited_once_with('RETURN 1', a=1)
+
+
+def test_fulltext_query_has_no_group_clause_or_parentheses():
+    from graphiti_core.driver.relate.operations.search_ops import _build_relate_fulltext_query
+
+    q = _build_relate_fulltext_query('switch port down', ['g1', 'g2'])
+    assert q == 'switch port down'
+    assert _build_relate_fulltext_query('   ', ['g1']) == ''

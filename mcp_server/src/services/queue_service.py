@@ -3,8 +3,12 @@
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
+
+from graphiti_core.driver.driver import GraphProvider
+from graphiti_core.errors import NodeNotFoundError
+from graphiti_core.nodes import EpisodicNode
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +102,28 @@ class QueueService:
         self._graphiti_client = graphiti_client
         logger.info('Queue service initialized with graphiti client')
 
+    async def _ensure_episode(
+        self, uuid, group_id, name, content, source_description, episode_type, reference_time
+    ) -> None:
+        """Store a new episode under the caller's UUID unless it already exists."""
+        driver = self._graphiti_client.driver
+        if getattr(driver, 'provider', None) == GraphProvider.FALKORDB:
+            driver = driver.clone(database=group_id)
+        try:
+            await EpisodicNode.get_by_uuid(driver, uuid, group_id=group_id)
+        except NodeNotFoundError:
+            now = datetime.now(UTC)
+            await EpisodicNode(
+                uuid=uuid,
+                name=name,
+                group_id=group_id,
+                source=episode_type,
+                source_description=source_description,
+                content=content,
+                created_at=now,
+                valid_at=reference_time or now,
+            ).save(driver)
+
     async def add_episode(
         self,
         group_id: str,
@@ -149,6 +175,15 @@ class QueueService:
         if self._graphiti_client is None:
             raise RuntimeError('Queue service not initialized. Call initialize() first.')
 
+        # A caller-supplied UUID of a not yet stored episode: create it before queueing, because
+        # Graphiti.add_episode treats ``uuid`` as "reprocess this existing episode". Storing it
+        # now also lets delete_episode cancel a still queued episode: the worker then finds
+        # nothing to process instead of bringing deleted content back.
+        if uuid is not None:
+            await self._ensure_episode(
+                uuid, group_id, name, content, source_description, episode_type, reference_time
+            )
+
         async def process_episode():
             """Process the episode using the graphiti client."""
             try:
@@ -161,7 +196,7 @@ class QueueService:
                     source_description=source_description,
                     source=episode_type,
                     group_id=group_id,
-                    reference_time=reference_time or datetime.now(timezone.utc),
+                    reference_time=reference_time or datetime.now(UTC),
                     entity_types=entity_types,
                     edge_types=edge_types,
                     edge_type_map=edge_type_map,
